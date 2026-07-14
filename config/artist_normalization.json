@@ -1,0 +1,13 @@
+{
+  "_comment": "Artist normalization only rewrites JOINER formatting between multiple artist names. It never changes the names/spelling themselves. `separators` lists the raw variants that should be recognized as a join between two or more artist names; `canonical_joiner` is what they get rewritten to when there are exactly two names, `canonical_final_joiner`/`canonical_list_separator` are used for three or more.",
+  "separators": [" & ", " and ", ", ", "; ", " / ", " with "],
+  "canonical_joiner": " & ",
+  "canonical_list_separator": ", ",
+  "canonical_final_joiner": " & ",
+  "examples": [
+    {"input": "KK & Mahalakshmi Iyer", "canonical": "KK & Mahalakshmi Iyer"},
+    {"input": "KK and Mahalakshmi Iyer", "canonical": "KK & Mahalakshmi Iyer"},
+    {"input": "KK, Mahalakshmi Iyer", "canonical": "KK & Mahalakshmi Iyer"},
+    {"input": "KK, Mahalakshmi Iyer, Shreya Ghoshal", "canonical": "KK, Mahalakshmi Iyer & Shreya Ghoshal"}
+  ]
+}

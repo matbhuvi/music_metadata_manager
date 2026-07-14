@@ -1,0 +1,17 @@
+{
+  "_comment": "Maps known composer name variants to a single canonical spelling. Keys are matched case-insensitively with whitespace normalized. Composer enrichment applies this pass only after existing tag / folder hierarchy / provider credits have already resolved a value, and never overwrites a valid existing composer tag.",
+  "A R Rahman": "A. R. Rahman",
+  "AR Rahman": "A. R. Rahman",
+  "A.R. Rahman": "A. R. Rahman",
+  "A R RAHMAN": "A. R. Rahman",
+  "Ilayaraja": "Ilaiyaraaja",
+  "Illayaraja": "Ilaiyaraaja",
+  "Ilaiyaraja": "Ilaiyaraaja",
+  "Harris Jeyaraj": "Harris Jayaraj",
+  "Harrison Jeyaraj": "Harris Jayaraj",
+  "Yuvan Shankar Raja": "Yuvan Shankar Raja",
+  "D Imman": "D. Imman",
+  "D. Imman": "D. Imman",
+  "G V Prakash Kumar": "G. V. Prakash Kumar",
+  "GV Prakash": "G. V. Prakash Kumar"
+}

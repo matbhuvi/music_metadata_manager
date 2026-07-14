@@ -1,0 +1,223 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Music Metadata Auditor</title>
+  <link rel="stylesheet" href="{{ url_for('static', filename='styles.css') }}">
+</head>
+<body>
+  <header class="topbar">
+    <div>
+      <h1>Music Metadata Auditor</h1>
+      <p>Album-folder metadata health report for Indian movie music libraries.</p>
+    </div>
+  </header>
+
+  <main>
+    <div class="tab-bar" role="tablist">
+      <button id="tabButtonScan" class="tab-button active" type="button" data-tab="scan" role="tab" aria-selected="true">Scan &amp; Report</button>
+      <button id="tabButtonEnrichment" class="tab-button" type="button" data-tab="enrichment" role="tab" aria-selected="false">Metadata Enrichment</button>
+      <button id="tabButtonConfig" class="tab-button" type="button" data-tab="config" role="tab" aria-selected="false">Configuration</button>
+    </div>
+
+    <div id="tab-scan" class="tab-panel">
+      <section class="scan-panel">
+        <label for="rootPath">Music root folder</label>
+        <div class="scan-row">
+          <input id="rootPath" type="text" placeholder="E:\Music" autocomplete="off">
+          <button id="scanButton" type="button">Run Scan</button>
+        </div>
+        <label class="option-row">
+          <input id="useCache" type="checkbox" checked>
+          <span>Skip files already processed in a previous scan</span>
+        </label>
+        <label class="option-row">
+          <input id="calculateDr" type="checkbox">
+          <span>Calculate missing Dynamic Range by decoding audio</span>
+        </label>
+        <div class="worker-row">
+          <label for="workers">Concurrent workers</label>
+          <input id="workers" type="number" min="1" max="16" value="6">
+        </div>
+        <div class="worker-row">
+          <label for="duplicateMode">Duplicate scan</label>
+          <select id="duplicateMode">
+            <option value="quick" selected>Quick fingerprint</option>
+            <option value="full">Full checksum</option>
+            <option value="off">Album tags only</option>
+          </select>
+        </div>
+        <div id="status" class="status">Ready.</div>
+        <div id="scanJobIdRow" class="job-id-row hidden">Scan Job ID: <code id="scanJobIdValue"></code></div>
+        <div id="progressPanel" class="progress-panel hidden">
+          <div class="progress-grid">
+            <div><strong>Albums Processed:</strong> <span id="albumsProgress">0 / 0</span></div>
+            <div><strong>Tracks Processed:</strong> <span id="tracksProgress">0 / 0</span></div>
+            <div><strong>Currently processing:</strong> <span id="currentItem">Preparing scan...</span></div>
+            <div><strong>Elapsed Time:</strong> <span id="elapsedTime">0 sec</span></div>
+            <div><strong>Estimated Remaining:</strong> <span id="etaTime">Calculating...</span></div>
+            <div><strong>Cache:</strong> <span id="cacheStats">0 reused / 0 processed</span></div>
+          </div>
+          <div class="progress-bar" aria-label="Scan progress">
+            <div id="progressFill" class="progress-fill"></div>
+          </div>
+          <div id="progressPercent" class="progress-percent">0%</div>
+        </div>
+      </section>
+
+      <section id="reportShell" class="hidden">
+        <div class="report-actions">
+          <div>
+            <h2>Report</h2>
+            <p id="reportMeta"></p>
+          </div>
+          <div id="reportFiles"></div>
+        </div>
+        <div id="report"></div>
+      </section>
+    </div>
+
+    <div id="tab-enrichment" class="tab-panel hidden">
+      <section id="enrichmentPanel" class="enrichment-panel">
+        <h2>Metadata Enrichment</h2>
+        <p class="enrichment-subtitle">Analyze a scan report for traceable composer, year, label, artwork, artist and duplicate recommendations. Nothing is written to disk until you approve and apply changes.</p>
+
+        <div class="enrichment-row">
+          <label for="scanJobIdInput" class="inline-label">Scan Job ID</label>
+          <input id="scanJobIdInput" type="text" placeholder="Auto-filled after a scan completes" autocomplete="off">
+          <button id="analyzeButton" type="button">Analyze Metadata</button>
+        </div>
+        <div class="enrichment-row">
+          <label for="loadJobIdInput" class="inline-label">Or load existing Enrichment Job ID</label>
+          <input id="loadJobIdInput" type="text" placeholder="Paste a previously completed job ID" autocomplete="off">
+          <button id="loadJobButton" type="button" class="secondary">Load</button>
+        </div>
+        <div id="enrichmentStatus" class="status">Run a scan first, then analyze.</div>
+        <div id="enrichJobIdRow" class="job-id-row hidden">Enrichment Job ID: <code id="enrichJobIdValue"></code></div>
+
+        <div id="enrichmentProgressPanel" class="progress-panel hidden">
+          <div class="progress-grid">
+            <div><strong>Albums Analyzed:</strong> <span id="enrichAlbumsAnalyzed">0 / 0</span></div>
+            <div><strong>Recommendations Generated:</strong> <span id="enrichRecommendations">0</span></div>
+            <div><strong>Current Stage:</strong> <span id="enrichCurrentStage">Preparing analysis...</span></div>
+            <div><strong>Currently Analyzing:</strong> <span id="enrichCurrentAlbum">Preparing analysis...</span></div>
+            <div><strong>Elapsed Time:</strong> <span id="enrichElapsedTime">0 sec</span></div>
+            <div><strong>Estimated Remaining:</strong> <span id="enrichEtaTime">Calculating...</span></div>
+          </div>
+          <div class="progress-bar" aria-label="Enrichment analysis progress">
+            <div id="enrichProgressFill" class="progress-fill"></div>
+          </div>
+          <div id="enrichProgressPercent" class="progress-percent">0%</div>
+        </div>
+
+        <div id="enrichmentDashboard" class="enrichment-dashboard hidden">
+          <div class="score-cards">
+            <div class="score-card"><span class="score-label">Current Score</span><span id="currentScore" class="score-value">0</span></div>
+            <div class="score-card"><span class="score-label">Projected Score</span><span id="projectedScore" class="score-value">0</span></div>
+            <div class="score-card"><span class="score-label">Improvement</span><span id="improvementPercent" class="score-value">0%</span></div>
+          </div>
+          <div class="fix-counts">
+            <div><strong>Album Fixes:</strong> <span id="albumFixes">0</span></div>
+            <div><strong>Composer Fixes:</strong> <span id="composerFixes">0</span></div>
+            <div><strong>Year Fixes:</strong> <span id="yearFixes">0</span></div>
+            <div><strong>Label Fixes:</strong> <span id="labelFixes">0</span></div>
+            <div><strong>Artwork Fixes:</strong> <span id="artworkFixes">0</span></div>
+            <div><strong>Artist Fixes:</strong> <span id="artistFixes">0</span></div>
+            <div><strong>Duplicates Found:</strong> <span id="duplicatesFound">0</span></div>
+          </div>
+          <div class="enrichment-actions">
+            <button id="reviewButton" type="button">Review Recommendations</button>
+            <button id="applySelectedButton" type="button">Apply Selected</button>
+            <a id="exportJsonLink" class="export-link" href="#" target="_blank">Export JSON</a>
+            <a id="exportCsvLink" class="export-link" href="#" target="_blank">Export CSV</a>
+          </div>
+        </div>
+
+        <div id="reviewSection" class="review-section hidden">
+          <div class="review-toolbar">
+            <button id="approveAllButton" type="button" class="secondary">Approve All</button>
+            <button id="rejectAllButton" type="button" class="secondary">Reject All</button>
+            <label class="filter-control">
+              <span>Filter by type</span>
+              <select id="typeFilter">
+                <option value="">All types</option>
+                <option value="album">Album</option>
+                <option value="composer">Composer</option>
+                <option value="year">Year</option>
+                <option value="label">Label</option>
+                <option value="artist">Artist</option>
+                <option value="artwork">Artwork</option>
+                <option value="duplicate_status">Duplicates</option>
+              </select>
+            </label>
+            <label class="filter-control">
+              <span>Minimum confidence</span>
+              <select id="confidenceFilter">
+                <option value="0">Any</option>
+                <option value="0.5">0.50+</option>
+                <option value="0.7">0.70+</option>
+                <option value="0.9">0.90+</option>
+                <option value="0.99">0.99+</option>
+              </select>
+            </label>
+          </div>
+          <div id="reviewGrid" class="table-wrap"></div>
+        </div>
+
+        <div id="applyProgressPanel" class="progress-panel hidden">
+          <div class="progress-grid">
+            <div><strong>Changes Applied:</strong> <span id="applyAppliedCount">0 / 0</span></div>
+            <div><strong>Current Album:</strong> <span id="applyCurrentAlbum">Preparing...</span></div>
+            <div><strong>Elapsed Time:</strong> <span id="applyElapsedTime">0 sec</span></div>
+          </div>
+          <div class="progress-bar" aria-label="Apply progress">
+            <div id="applyProgressFill" class="progress-fill"></div>
+          </div>
+          <div id="applyProgressPercent" class="progress-percent">0%</div>
+        </div>
+
+        <div id="applyResultSection" class="hidden">
+          <div class="report-actions">
+            <div>
+              <h2>Regenerated Report</h2>
+              <p id="applyMeta"></p>
+            </div>
+            <button id="revertButton" type="button" class="secondary hidden">Revert Last Apply</button>
+          </div>
+          <div id="regeneratedReport"></div>
+        </div>
+      </section>
+    </div>
+
+    <div id="tab-config" class="tab-panel hidden">
+      <section class="config-panel">
+        <h2>Configuration</h2>
+        <p class="enrichment-subtitle">Spotify credentials are used for album title, year and label lookups (tried before MusicBrainz/Discogs). Saved locally and reused across runs.</p>
+
+        <div id="spotifyConfiguredRow" class="job-id-row hidden">Status: <span id="spotifyConfiguredStatus"></span></div>
+
+        <div class="enrichment-row">
+          <label for="spotifyClientId" class="inline-label">Client ID</label>
+          <input id="spotifyClientId" type="text" placeholder="Spotify app Client ID" autocomplete="off">
+        </div>
+        <div class="enrichment-row">
+          <label for="spotifyClientSecret" class="inline-label">Client Secret</label>
+          <input id="spotifyClientSecret" type="password" placeholder="Leave blank to keep saved secret" autocomplete="off">
+        </div>
+
+        <div class="enrichment-actions">
+          <button id="spotifySaveButton" type="button">Save</button>
+          <button id="spotifyTestButton" type="button" class="secondary">Test Connection</button>
+        </div>
+        <div id="spotifyConfigStatus" class="status">Loading...</div>
+      </section>
+    </div>
+  </main>
+
+  <script src="{{ url_for('static', filename='report.js') }}"></script>
+  <script src="{{ url_for('static', filename='app.js') }}"></script>
+  <script src="{{ url_for('static', filename='enrichment.js') }}"></script>
+  <script src="{{ url_for('static', filename='config.js') }}"></script>
+</body>
+</html>

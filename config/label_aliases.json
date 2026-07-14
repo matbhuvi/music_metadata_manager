@@ -1,0 +1,12 @@
+{
+  "_comment": "Maps known record-label name variants to a single canonical spelling. Matched case-insensitively with whitespace normalized. Label lookups are album-level only and always pass through the local provider cache before this alias pass.",
+  "Sony Music India": "Sony Music Entertainment India",
+  "Sony Music": "Sony Music Entertainment India",
+  "T-Series": "T-Series",
+  "Tips Industries Ltd": "Tips Industries",
+  "Tips Music": "Tips Industries",
+  "Saregama India Ltd": "Saregama India",
+  "Saregama": "Saregama India",
+  "Think Music India": "Think Music",
+  "Sony Music Entertainment": "Sony Music Entertainment India"
+}

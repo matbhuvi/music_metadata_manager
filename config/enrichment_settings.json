@@ -1,0 +1,80 @@
+{
+  "_comment": "Static enrichment configuration. Secrets (Discogs token) are NOT stored here — set the DISCOGS_TOKEN environment variable instead.",
+  "providers": {
+    "musicbrainz": {
+      "enabled": true,
+      "base_url": "https://musicbrainz.org/ws/2",
+      "user_agent": "MetadataAuditor/1.0 (https://example.invalid/metadata-auditor)",
+      "timeout_seconds": 8,
+      "rate_limit_seconds": 1.0
+    },
+    "discogs": {
+      "enabled": true,
+      "base_url": "https://api.discogs.com",
+      "user_agent": "MetadataAuditor/1.0",
+      "timeout_seconds": 8,
+      "rate_limit_seconds": 1.0,
+      "token_env_var": "DISCOGS_TOKEN"
+    },
+    "cover_art_archive": {
+      "enabled": true,
+      "base_url": "https://coverartarchive.org",
+      "user_agent": "MetadataAuditor/1.0",
+      "timeout_seconds": 8,
+      "rate_limit_seconds": 1.0
+    },
+    "spotify": {
+      "_comment": "Client ID/secret are NOT stored here — saved via the Configuration tab into config/spotify_credentials.json instead.",
+      "enabled": true,
+      "base_url": "https://api.spotify.com",
+      "auth_url": "https://accounts.spotify.com/api/token",
+      "timeout_seconds": 8,
+      "rate_limit_seconds": 0.2,
+      "min_match_similarity": 0.6,
+      "market_by_language": {
+        "tamil": "IN",
+        "telugu": "IN",
+        "hindi": "IN",
+        "malayalam": "IN",
+        "kannada": "IN",
+        "punjabi": "IN",
+        "bengali": "IN"
+      }
+    }
+  },
+  "artwork_download": {
+    "timeout_seconds": 15,
+    "max_bytes": 15728640,
+    "user_agent": "MetadataAuditor/1.0"
+  },
+  "confidence_thresholds": {
+    "existing_tag": 1.0,
+    "folder_hierarchy": 0.5,
+    "musicbrainz": 0.9,
+    "discogs": 0.85,
+    "cover_art_archive": 0.75,
+    "filename_pattern": 0.6,
+    "alias_mapping": 0.95,
+    "local_cache": 0.8
+  },
+  "artwork_thresholds": {
+    "good_min_width": 1000,
+    "good_min_height": 1000,
+    "low_res_min_width": 500,
+    "low_res_min_height": 500
+  },
+  "duplicate_thresholds": {
+    "album_similarity_likely": 0.85
+  },
+  "score_weights": {
+    "album": 20,
+    "artist": 20,
+    "year": 15,
+    "label": 15,
+    "composer": 20,
+    "artwork": 10
+  },
+  "cache": {
+    "provider_cache_path": "enrichment_data/.provider_cache.json"
+  }
+}
