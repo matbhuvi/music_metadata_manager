@@ -1,4 +1,4 @@
-# Indian Movie Music Metadata Auditor
+# Music Metadata Auditor
 
 A local browser app for auditing album-level metadata in a music library organized mostly as:
 
